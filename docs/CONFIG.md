@@ -13,8 +13,8 @@
 | `events` | `{ "YYYY-MM-DD": ["이름"] }` — 두 번째 값 `"!"` 이면 마감(검은 점) |
 | `overview` | 개요 탭: `milestones` `[[날짜, 설명, 핵심여부]]`, `lists` `[{title, note, rows:[[배지,설명]], solid}]`, `rules` `[[키, 설명]]`. 생략하면 탭이 숨겨집니다 |
 | `notes` | 자료 탭 카드: `{title, note, cards:[{title,text,links}], items:[], table:{head,rows,first}, text}`. 생략하면 탭이 숨겨집니다 |
-| `habits` | `[{ "key": "workout", "name": "운동", "color": "#F5B5C8" }]` 습관 트래커. `key` 는 영문·숫자·`_`·`-`, `color` 는 `#RRGGBB`(생략하면 파스텔 팔레트 순서대로). `track`(선택)은 `tracks` 의 키로, 그 트랙의 데일리 할 일이 그 날 완료되면 습관이 자동 체크됩니다. 최대 12개. 생략하면 습관 탭이 숨겨집니다 |
-| `habitDemo` | `true` 이면 습관 탭에 둘러보기용 기록을 미리 채웁니다(샘플 전용). 내 설정에서는 생략 |
+| `habits` | `[{ "key": "workout", "name": "운동", "color": "#F5B5C8" }]` 습관 트래커. `key` 는 영문·숫자·`_`·`-`, `color` 는 `#RRGGBB`(생략하면 파스텔 팔레트 순서대로). `track`(선택)은 `tracks` 의 키로, 그 트랙의 데일리 할 일이 그 날 완료되면 습관이 자동 체크됩니다. 최대 12개. 생략하면 연간 습관 보기와 날짜별 습관 표시가 숨겨집니다 |
+| `habitDemo` | `true` 이면 연간 습관 보기에 둘러보기용 기록을 미리 채웁니다(샘플 전용). 내 설정에서는 생략 |
 | `notion` | `taskDataSourceId`, `taskViewUrl`, `weekViewUrl`, (습관 저장 시) `habitDataSourceId`, `habitViewUrl`. 비우면 이 브라우저에만 저장 |
 | `weeks` | 주차 목록 (필수) |
 
