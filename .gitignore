@@ -1,0 +1,5 @@
+dist/
+config/my.config.json
+config/*.private.json
+.DS_Store
+node_modules/

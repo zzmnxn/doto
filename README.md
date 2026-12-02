@@ -1,0 +1,210 @@
+<p align="center">
+  <img src="assets/logo-512.png" alt="doto." width="200">
+</p>
+
+<h1 align="center">doto.</h1>
+
+<p align="center"><b>Todo를 더 깔끔하게.</b><br>
+주차별 계획 · 데일리 · 체크리스트를 한 화면에서, Claude와 Notion으로 굴러가는 플래너.</p>
+
+<p align="center">
+  <img alt="license" src="https://img.shields.io/badge/license-MIT-black">
+  <img alt="runs on" src="https://img.shields.io/badge/runs%20on-Claude%20Artifact-black">
+  <img alt="storage" src="https://img.shields.io/badge/storage-Notion%20(optional)-black">
+  <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A518-black">
+</p>
+
+![주차별 화면](docs/img/week.png)
+
+---
+
+## 한눈에 보기
+
+doto.는 **HTML 파일 하나**로 된 플래너입니다. 서버도, 가입도 없습니다.
+
+1. 내 계획을 적은 설정 파일을 만들고
+2. 한 줄 명령으로 HTML을 빌드하고
+3. **Claude 아티팩트**로 게시하면
+4. **Claude의 Notion 커넥터**를 통해 체크·추가한 내용이 내 Notion DB에 저장됩니다.
+
+Notion 없이 브라우저에서 바로 열어 써도 됩니다(이 브라우저에만 저장).
+
+```mermaid
+flowchart LR
+    A["내 계획<br/>config/my.config.json"] -->|"node scripts/build.mjs"| B["doto.html<br/>(파일 하나)"]
+    B -->|"Claude 아티팩트로 게시"| C["Claude 앱<br/>doto. 페이지"]
+    C <-->|"Notion 커넥터"| D[("Notion DB<br/>주차별 계획 · 할 일")]
+    B -.->|"노션 없이 열기"| E["브라우저<br/>(로컬 저장)"]
+```
+
+## 주요 기능
+
+| | 기능 | 설명 |
+|---|---|---|
+| 🗓 | **주차 · 월 · 트랙 · 산출물 보기** | 같은 할 일을 네 가지 관점으로 봅니다. 마일스톤 개요 화면 포함 |
+| ☑️ | **체크 3단계** | 빈칸 → ✓ 완료 → 밑줄(일부만 완료) → 빈칸 |
+| 🔗 | **위클리 ↔ 데일리 양방향 연결** | 데일리에서 추가하면 위클리에도 생기고, 완료·이름 수정·삭제가 서로 반영 |
+| 🖱 | **드래그로 정리** | 할 일을 다른 요일로 이동, 하위 할 일로 중첩, 여러 개 선택 후 한꺼번에 이동 |
+| 🌲 | **상위 할 일 접기** | 하위 항목을 접고 펼치기 |
+| ☁️ | **Notion 저장** | Claude의 Notion 커넥터로 DB에 읽고 쓰기 (선택) |
+| 📱 | **모바일 · 다크 모드** | 폰 화면과 다크 모드 지원 |
+
+| 월별 | 트랙별 | 산출물 |
+|---|---|---|
+| ![월별](docs/img/month.png) | ![트랙별](docs/img/track.png) | ![산출물](docs/img/outputs.png) |
+
+### 위클리와 데일리는 이렇게 이어져요
+
+```mermaid
+flowchart TB
+    W["위클리 할 일<br/>'이력서 목차 정하기'"]
+    D1["데일리 12/2<br/>복사본"]
+    D2["데일리 12/4<br/>복사본"]
+    W -->|"요일로 끌어 놓기"| D1
+    W -->|"요일로 끌어 놓기"| D2
+    D1 -->|"체크 · 수정 · 삭제"| W
+    D2 -->|"체크 · 수정 · 삭제"| W
+    N["데일리에서 새로 추가"] -->|"위클리에도 자동 생성"| W
+```
+
+---
+
+## 시작하기 — Claude 앱으로 (가장 쉬운 방법)
+
+코드를 직접 만질 필요가 없어요. **Claude 앱(Code 탭)** 에서 이 저장소 폴더를 열고, 아래 문장을 Claude에게 붙여 넣으면 됩니다.
+
+### 1. 클론 받아서 Claude 앱에서 열기
+
+```bash
+git clone <이 저장소 주소> doto
+```
+
+Claude 앱 → **Code** 탭 → 방금 받은 `doto` 폴더를 작업 폴더로 선택합니다.
+
+> **준비물**: Claude 앱, Node.js 18 이상(`node -v` 로 확인. 없으면 [nodejs.org](https://nodejs.org)). Notion까지 쓰려면 Claude에 **Notion 커넥터**를 연결해 두세요.
+
+### 2. 내 계획 만들기 — Claude에게 시키기
+
+````text
+이 폴더는 doto.(주차별 플래너)야. config/sample.config.json 을 참고해서
+config/my.config.json 을 만들어 줘.
+
+내 계획:
+- 제목: (예: 취업 준비 플랜)
+- 기간: (예: 2027-03-01 ~ 2027-04-25)
+- 분야(트랙): (예: 알고리즘, 백엔드·프로젝트, 서류·지원)
+- 주차별로 할 일: (예: 1주차 — 백준 골드 5문제를 푼다. 이력서 초안을 쓴다.)
+
+할 일 문장은 '…다.' '…함.' '…음.' 으로 끝내 줘.
+다 만들면 node scripts/build.mjs config/my.config.json 으로 빌드해서 오류가 없는지 확인해 줘.
+````
+
+머릿속 계획이 정리돼 있지 않아도 괜찮아요. "대략 이런 계획인데 형식에 맞게 짜 줘"라고 해도 됩니다.
+
+### 3. 화면 확인하기
+
+```bash
+open dist/doto.standalone.html     # macOS. 다른 OS는 파일을 더블클릭
+```
+
+여기까지만 해도 사용할 수 있어요(이 브라우저에만 저장). Notion 저장이 필요 없다면 끝입니다.
+
+### 4. Notion 연결하기 (선택) — Claude에게 시키기
+
+Notion 커넥터가 연결된 Claude 앱에서 이렇게 말하세요.
+
+````text
+dist/notion-setup-prompt.md 를 읽고, Notion 커넥터로 그대로 설정해 줘.
+1) 「주차별 계획」「할 일」 DB를 만들고 dist/seed-weeks.json, dist/seed-tasks.json 으로 내용을 채워 줘.
+2) 끝나면 DB 주소(collection://…)와 보기 주소(view://…)를 config/my.config.json 의 notion 항목에 넣고 다시 빌드해 줘.
+3) 마지막에 만들어진 DB 개수와 할 일 개수를 알려 줘.
+````
+
+### 5. Claude 아티팩트로 게시하기
+
+````text
+dist/doto.html 을 Claude 아티팩트로 게시해 줘.
+Notion 도구 4개(notion-query-data-sources, notion-update-page, notion-create-pages, notion-delete-pages)를
+쓰는 mcp 권한을 켜 줘.
+````
+
+게시된 페이지 위쪽에 **"N주 · 할 일 N개"** 같은 동기화 문구가 보이면 연결된 거예요. 할 일을 하나 추가해 보고 Notion DB에 행이 생기는지 확인해 보세요.
+
+```mermaid
+sequenceDiagram
+    actor U as 나
+    participant C as Claude 앱
+    participant F as 이 폴더 (doto)
+    participant N as Notion
+    U->>C: "내 계획으로 config 만들어 줘"
+    C->>F: config/my.config.json 작성 · 빌드
+    U->>C: "Notion 설정해 줘"
+    C->>N: DB 2개 생성 + 시드 데이터 입력 (커넥터)
+    C->>F: DB 주소를 config에 기록 · 재빌드
+    U->>C: "아티팩트로 게시해 줘"
+    C-->>U: doto. 페이지 링크
+    U->>N: (페이지에서 체크·추가) 변경이 Notion에 저장
+```
+
+> **공유할 때 주의**: 아티팩트를 "링크가 있는 누구나" 공유하면 HTML 안의 계획(설정 내용)이 보입니다. Notion 데이터 자체는 노출되지 않지만, 개인 정보나 회사 비밀은 설정에 넣지 마세요.
+
+---
+
+## 직접 하고 싶다면 (터미널)
+
+```bash
+cp config/sample.config.json config/my.config.json   # 편집기로 내 계획으로 수정
+node scripts/build.mjs config/my.config.json          # dist/ 생성
+open dist/doto.standalone.html
+```
+
+설정 항목은 [docs/CONFIG.md](docs/CONFIG.md) 에 있습니다. 설정에 오류가 있으면 빌드가 어디가 문제인지 알려 주고 멈춥니다.
+
+샘플만 먼저 보고 싶다면 설치 없이 `examples/sample/doto.standalone.html` 을 더블클릭하세요.
+
+## 용어
+
+| 말 | 뜻 |
+|---|---|
+| 위클리 | 한 주 단위 계획과 그 주의 할 일 목록 |
+| 데일리 | 그 주의 요일별 칸. 끌어 놓으면 복사본이 생기고 원본과 연결됨 |
+| 트랙 | 할 일을 나누는 분야(알고리즘, 프로젝트 등). 직접 정함 |
+| 설정 파일 | 내 계획을 적는 JSON 파일(`config/my.config.json`) |
+| 빌드 | 설정과 화면 틀을 합쳐 HTML 파일을 만드는 명령 한 줄 |
+
+## 막힐 때
+
+| 증상 | 확인 |
+|---|---|
+| `node: command not found` | Node.js 18 이상 설치 |
+| 빌드가 오류 목록과 함께 멈춤 | 목록의 항목을 `config/my.config.json` 에서 수정. 흔한 원인은 트랙 이름 오타, 날짜 형식 |
+| 할 일이 비어 있거나 적음 | 주차 문장이 `다.` `함.` `음.` 으로 끝나는지 |
+| Notion에 반영 안 됨 | 아티팩트의 `mcp` 권한, Notion 속성·트랙 이름이 설정과 **정확히** 같은지 |
+| 데일리가 위클리와 따로 놂 | DB에 `원본 할 일` 관계 속성이 있는지(설정 프롬프트가 만들어 줌) |
+
+## 폴더 구조
+
+```
+src/doto.template.html      화면·동작 (개인 데이터 없음)
+config/sample.config.json   예시 설정
+scripts/build.mjs           설정 검증 → HTML 생성 → Notion 시드·설정 프롬프트 생성
+examples/sample/            샘플로 미리 빌드한 결과
+docs/                       설정 설명, 스크린샷
+assets/                     로고
+```
+
+`config/my.config.json` 과 `dist/` 는 `.gitignore` 에 있어 올라가지 않습니다.
+
+## 이름의 뜻
+
+**doto.** 는 **to·do**를 뒤집은 이름이에요. 해야 할 일(*to do*)을 쌓아 두는 데서 끝내지 않고 **하나씩 해 나간다(do)** 는 뜻이고, 끝의 마침표는 할 일 하나를 끝낼 때 찍는 점입니다. 로고의 체크·달력·겹친 레이어는 완료 표시, 날짜별 계획, 주간↔데일리 연결을 나타내요.
+
+## 알아둘 점
+
+- 속성 이름과 트랙 이름은 설정과 Notion이 **정확히 같아야** 합니다. 이름을 바꾸면 DB도 같이 바꾸세요.
+- 월 구간은 12개월 이내, 주차 번호는 오름차순(음수 = 준비 주간 D01…, 0 이상 = W00…).
+- 화면 문구는 한국어입니다.
+
+## 라이선스
+
+MIT
