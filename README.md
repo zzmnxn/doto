@@ -150,6 +150,55 @@ sequenceDiagram
 
 ---
 
+## 내 입맛대로 커스텀하기
+
+클론 받은 뒤에는 코드까지 내 것이에요. 설정 파일만 고쳐도 되고, 화면 자체를 바꿔도 됩니다. 어느 쪽이든 고친 뒤 `node scripts/build.mjs config/my.config.json` 으로 다시 빌드하면 반영돼요(Claude에게 시키면 빌드까지 해 줍니다).
+
+```mermaid
+flowchart LR
+    subgraph L1["1단계 · 설정 파일만"]
+        A["제목 · 트랙 · 기간<br/>D-day · 일정 · 개요 · 자료"]
+    end
+    subgraph L2["2단계 · 화면 틀"]
+        B["src/doto.template.html<br/>색상 · 문구 · 동작"]
+    end
+    A -->|"더 바꾸고 싶다면"| B
+```
+
+### 1단계. 설정 파일만 고치기 (코드 몰라도 됨)
+
+| 바꾸고 싶은 것 | `config/my.config.json` 의 항목 |
+|---|---|
+| 제목, 위·아래 한 줄, 하단 문구 | `title`, `eyebrow`, `subtitle`, `footerLeft`, `footerRight` |
+| 분야(트랙) 추가·삭제·이름·순서 | `tracks` (순서가 곧 표시 순서) |
+| 전체 기간, 상단 D-day, 마감일 | `start`, `end`, `deadline` |
+| 월별 목표 | `months` |
+| 일정·마감 표시(● 마감, ○ 일정) | `events` |
+| 개요 탭: 마일스톤, 확정/미확정, 운영 원칙 | `overview` (지우면 탭이 사라져요) |
+| 자료 탭: 학습 방식, 표, 링크 모음 | `notes` (지우면 탭이 사라져요) |
+| 주차별 주제·태그·산출물·링크 | `weeks` |
+| 저장 위치 (Notion / 이 브라우저) | `notion` (비우면 브라우저에만 저장) |
+
+항목 형식은 [docs/CONFIG.md](docs/CONFIG.md) 에 있어요. 취업 준비가 아니어도 됩니다. 트랙 이름과 주차 내용만 바꾸면 자격증, 어학, 운동, 프로젝트 같은 다른 계획에도 그대로 쓸 수 있어요.
+
+### 2단계. 화면 틀 고치기
+
+`src/doto.template.html` 하나가 화면과 동작 전부예요. 예를 들어:
+
+- **색상·모서리**: 파일 위쪽 `:root` 의 `--bg`, `--fg`, `--line`, `--r` 같은 값을 바꾸면 라이트·다크 테마가 바뀝니다.
+- **문구·탭 이름**: 파일 안의 한국어 문구를 바꾸면 돼요.
+- **동작**: 체크 단계, 드래그 규칙 같은 동작도 이 파일에 있어요.
+
+코드를 직접 보기 어렵다면 Claude 앱에서 이렇게 시키세요.
+
+````text
+src/doto.template.html 의 색상을 파란색 계열 포인트로 바꾸고,
+config/my.config.json 에 '운동' 트랙을 추가해 줘.
+바꾼 뒤 빌드해서 dist/doto.standalone.html 로 확인할 수 있게 해 줘.
+````
+
+> **Notion을 쓰는 경우**: 트랙 이름이나 속성 이름을 바꾸면 Notion DB의 열 이름도 같이 맞춰야 해요(`tracks` 의 `column`). 바꾼 뒤 `dist/notion-setup-prompt.md` 를 다시 만들어 Claude에게 DB를 맞춰 달라고 하면 됩니다.
+
 ## 직접 하고 싶다면 (터미널)
 
 ```bash
