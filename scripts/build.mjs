@@ -26,6 +26,22 @@ if (!errs.length) {
     if (cols.has(c)) errs.push(`트랙 열 이름 중복: ${c}`);
     names.add(t.name); cols.add(c);
   }
+  const habits = cfg.habits || [];
+  if (!Array.isArray(habits)) errs.push("habits 는 배열이어야 합니다");
+  else {
+    if (habits.length > 12) errs.push("habits 는 12개 이하여야 합니다");
+    const hk = new Set(), hn = new Set();
+    habits.forEach((h, i) => {
+      const id = `habits[${i}]`;
+      if (!h.key || !/^[A-Za-z0-9_-]+$/.test(h.key)) errs.push(`${id}.key 는 영문·숫자·_·- 만 쓸 수 있습니다`);
+      if (!h.name) errs.push(`${id}.name 이 없습니다`);
+      if (hk.has(h.key)) errs.push(`${id}.key 중복: ${h.key}`);
+      if (hn.has(h.name)) errs.push(`${id}.name 중복: ${h.name}`);
+      if (h.track && !cfg.tracks[h.track]) errs.push(`${id}.track '${h.track}' 이 tracks 에 없습니다`);
+      if (h.color && !/^#[0-9a-fA-F]{6}$/.test(h.color)) errs.push(`${id}.color 는 #RRGGBB 형식이어야 합니다`);
+      hk.add(h.key); hn.add(h.name);
+    });
+  }
   const months = new Set(cfg.months.map((m) => m.m));
   if (months.size !== cfg.months.length) errs.push("months 의 m(월)이 중복됩니다 (12개월 이내 연속 구간만 지원)");
   const seen = new Set();
@@ -75,11 +91,12 @@ const tasksSeed = cfg.weeks.flatMap((w) => {
 writeFileSync(join(outDir, "seed-weeks.json"), JSON.stringify(weeksSeed, null, 1));
 writeFileSync(join(outDir, "seed-tasks.json"), JSON.stringify(tasksSeed, null, 1));
 
+const habits = cfg.habits || [];
 const tags = [...new Set(cfg.weeks.flatMap((w) => w.tags || []))];
 const trackCols = Object.values(cfg.tracks).map((t) => `ADD COLUMN "${t.column || t.name}" RICH_TEXT`).join("; ");
 const prompt = `# 노션 DB 설정 (이 설정 전용으로 생성됨: ${basename(cfgPath)})
 
-Claude(노션 커넥터 연결 상태)에 아래를 그대로 붙여 넣으세요. 두 DB는 **같은 부모 페이지** 아래 만들고, 이름과 속성명은 한 글자도 바꾸지 마세요.
+Claude(노션 커넥터 연결 상태)에 아래를 그대로 붙여 넣으세요. DB는 **같은 부모 페이지** 아래 만들고, 이름과 속성명은 한 글자도 바꾸지 마세요.
 
 ## 1. 「주차별 계획」 DB
 속성:
@@ -93,15 +110,20 @@ Claude(노션 커넥터 연결 상태)에 아래를 그대로 붙여 넣으세�
 - 상위 할 일: 자기 자신 relation (양방향, 맞은편 '하위 할 일')
 - 원본 할 일: 자기 자신 relation (단방향)
 
-## 3. 데이터 채우기
+${habits.length ? `## 2-2. 「습관 기록」 DB (습관 트래커)
+- 습관 TITLE, 날짜 DATE, 완료 CHECKBOX — 이 세 속성만 있으면 됩니다. 행은 앱에서 칸을 누를 때 하나씩 생기므로 **시드 데이터는 없습니다.**
+- 설정된 습관 이름(제목에 정확히 이 이름으로 저장됩니다): ${habits.map((h) => `'${h.name}'`).join(", ")}
+- 「할 일」 「주차별 계획」과 **같은 부모 페이지** 아래 만드세요.
+
+` : ""}## 3. 데이터 채우기
 1. \`dist/seed-weeks.json\` 의 각 항목을 「주차별 계획」 행으로 만든다 (properties 그대로).
 2. 만들어진 행의 URL을 주차 번호별로 조회한다.
 3. \`dist/seed-tasks.json\` 의 각 항목을 「할 일」 행으로 만든다: 할일→제목, 트랙/주차/구분/순서는 같은 이름 속성, 완료=__NO__, 주차 페이지=2번의 해당 주차 URL.
 
 ## 4. 뷰 URL 확인 → config에 기록
-각 DB에 모든 행을 보여 주는 테이블 뷰가 있어야 합니다(필터 없음). 두 DB를 fetch해 \`view://...\` 주소와 「할 일」 data source ID를 알려 달라고 한 뒤 config의 notion 항목에 넣고 다시 빌드하세요:
+각 DB에 모든 행을 보여 주는 테이블 뷰가 있어야 합니다(필터 없음). 만든 DB를 fetch해 \`view://...\` 주소와 「할 일」${habits.length ? "·「습관 기록」" : ""} data source ID를 알려 달라고 한 뒤 config의 notion 항목에 넣고 다시 빌드하세요:
 \`\`\`json
-"notion": { "taskDataSourceId": "…", "taskViewUrl": "view://…", "weekViewUrl": "view://…" }
+"notion": { "taskDataSourceId": "…", "taskViewUrl": "view://…", "weekViewUrl": "view://…"${habits.length ? ', "habitDataSourceId": "…", "habitViewUrl": "view://…"' : ""} }
 \`\`\`
 `;
 writeFileSync(join(outDir, "notion-setup-prompt.md"), prompt);

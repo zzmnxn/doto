@@ -47,6 +47,26 @@
       "goal": "4월 말 — 지원 5건 이상, 모의면접 2회, 결과 정리"
     }
   ],
+  "habits": [
+    {
+      "key": "workout",
+      "name": "운동"
+    },
+    {
+      "key": "algo",
+      "name": "알고리즘 1문제",
+      "track": "algo"
+    },
+    {
+      "key": "read",
+      "name": "독서"
+    },
+    {
+      "key": "journal",
+      "name": "회고 쓰기"
+    }
+  ],
+  "habitDemo": true,
   "events": {
     "2027-03-01": [
       "계획 시작"
