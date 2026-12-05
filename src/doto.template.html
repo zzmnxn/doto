@@ -229,6 +229,11 @@ tr.off td{color:var(--muted);background:var(--soft)}
 .im{all:unset;cursor:pointer;font-size:13px;line-height:1;padding:3px 5px;border-radius:2px;color:var(--muted);opacity:0}
 .it:hover .im,.im:focus-visible,.it:focus-within .im{opacity:1}
 .im:hover{background:var(--fg);color:var(--bg)}
+.imenu{display:flex;gap:1px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.ic{all:unset;cursor:pointer;display:grid;place-items:center;width:22px;height:22px;border-radius:3px;color:var(--fg)}
+.ic svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.ic:hover,.ic:focus-visible{background:var(--soft)}
+.ic.del:hover,.ic.del:focus-visible{background:#c0392b;color:#fff}
 @media (hover:none){.im{opacity:1}}
 .it .sel{font-size:11px;padding:2px 4px;max-width:130px}
 .dragging [data-dropweek],.dragging [data-dropday]{outline:1px dashed var(--muted);outline-offset:-1px}
@@ -251,8 +256,12 @@ tr.off td{color:var(--muted);background:var(--soft)}
 .fold.no{visibility:hidden;cursor:default}
 .subn{font-family:var(--mono,monospace);font-size:11px;color:var(--muted);margin-left:6px;white-space:nowrap}
 .it.ed.dy{grid-template-columns:minmax(0,1fr)}
-.addrow{display:flex;gap:6px;padding:2px 0 2px 20px}
-.addrow .sel{flex:none;font-size:11.5px;padding:2px 4px}
+.addrow{display:flex;flex-direction:column;gap:5px;padding:2px 0 2px 20px}
+.tchips{display:flex;flex-wrap:wrap;gap:4px}
+.tchip{all:unset;cursor:pointer;font-size:11px;line-height:1;padding:4px 7px;border:1px solid var(--line);border-radius:999px;color:var(--muted);white-space:nowrap}
+.tchip:hover{color:var(--fg);border-color:var(--fg)}
+.tchip[aria-checked="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.tchip:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
 .gadd{all:unset;cursor:pointer;justify-self:start;font-size:12px;color:var(--muted);padding:2px 6px 2px 20px;border-radius:2px;opacity:0;transition:opacity .1s}
 .grp:hover>.gadd,.dbox:hover>.gadd,.gadd:focus-visible,.mcol:hover .addall>.gadd,.pane:hover .addall>.gadd{opacity:1}
 .gadd:hover{color:var(--fg);background:var(--soft)}
@@ -453,7 +462,7 @@ button.hb-dot:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .year-selected{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r)}
 .cell.hcell,.lg-i.hcell{background:linear-gradient(var(--hc),var(--hc)) 0/var(--p,0%) 100% no-repeat}
 .track-columns{position:relative;justify-content:flex-start;gap:12px}.track-columns small{position:absolute;white-space:nowrap;color:var(--muted)}
-.it[data-item],.it[data-ditem]{position:relative;padding-right:20px}.it .item-tools{position:absolute;right:0;top:2px;background:var(--bg);border-radius:4px}.item-tools:has(select){z-index:2}.it:has(.item-tools select){padding-right:2px}.it:has(.item-tools select) .item-tools{position:static;grid-column:1/-1;background:none}.it .item-tools select{width:100%;font-size:13px;padding:6px}.dbox .it.cf{grid-template-columns:minmax(0,1fr)}.ie,textarea.ia{resize:vertical;min-height:64px;line-height:1.5}
+.it[data-item],.it[data-ditem]{position:relative;padding-right:20px}.it .item-tools{position:absolute;right:0;top:2px;background:var(--bg);border-radius:4px}.item-tools:has(.imenu){z-index:2}.dbox .it.cf{grid-template-columns:minmax(0,1fr)}.ie,textarea.ia{resize:vertical;min-height:64px;line-height:1.5}
 .it.child{margin-left:14px}.fold.no{display:none}.dbox .tr{display:inline-block;padding:0 3px;border-radius:3px;background:var(--soft);text-decoration:none}
 .month-week,.month-summary{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 4px}.agenda{display:grid;grid-template-columns:minmax(65px,100px) minmax(0,1fr) auto auto;gap:12px;align-items:center}.agenda-title{all:unset;cursor:pointer;font-weight:600;font-size:15px}.agenda-title:hover{text-decoration:underline}.agenda-title:focus-visible,.grass-day:focus-visible{outline:2px solid var(--fg)}.agenda small{display:block;color:var(--muted);margin-top:3px}.month-list{gap:0}
 .grass-scroll{overflow-x:auto;padding:12px 3px}.grass-labels,.grass-grid{display:grid;grid-auto-columns:18px;gap:3px;width:max-content}.grass-labels{margin-left:27px;font-size:11px;white-space:nowrap;margin-bottom:5px}.grass-body{display:flex;gap:5px}.grass-weekdays,.grass-grid{display:grid;grid-template-rows:repeat(7,18px);gap:3px}.grass-weekdays{width:22px;flex:none;font-size:11px;color:var(--muted)}.grass-grid{grid-auto-flow:column}.grass-day{display:flex;padding:0;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--soft);cursor:pointer}.grass-day i{flex:1}.grass-day i.auto{border-bottom:2px solid var(--muted)}.grass-day[aria-pressed=true]{outline:2px solid var(--fg)}
@@ -674,14 +683,15 @@ const wkOf=n=>W.find(x=>x.w===n);
 const pbar=(n,t)=>`<span class="pg"><span class="bar5" style="--p:${t?n/t*100:0}%"></span>${n}/${t}</span>`;
 function goWeek(n){state.cw=n;if(view!=="week")location.hash="#week";else{update();$("main").scrollIntoView()}}
 const cut=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
-function itemMenu(w,it,day){const key=kOf(it);return `<select class="sel" data-itact="${key}" aria-label="항목 수정·삭제"><option value="">닫기</option><option value="edit">수정</option><option value="del">${day?"이 날에서 빼기":"삭제"}</option></select>`}
+const ICO={edit:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.5l2.5 2.5L6 12.5H3.5V10z"/></svg>',del:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>',close:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'};
+function itemMenu(w,it,day){const key=kOf(it),dl=day?"이 날에서 빼기":"삭제";return `<span class="imenu" role="group" aria-label="항목 작업"><button class="ic" type="button" data-itedit="${key}" title="수정" aria-label="수정">${ICO.edit}</button><button class="ic del" type="button" data-itdel="${key}" title="${dl}" aria-label="${dl}">${ICO.del}</button><button class="ic" type="button" data-itclose title="닫기" aria-label="닫기">${ICO.close}</button></span>`}
 function itemLi(w,it,day,lv,kids){lv=lv||0;kids=kids||[];const key=kOf(it),dy=(day?" dy":"")+(lv?" child":""),sty=lv?` style="--lv:${lv}"`:"";
   if(state.editItem===key)return `<li class="it ed${dy}"${sty}>${day?"":`<span class="grip"></span>`}<textarea class="ie" rows="3" data-iedit="${key}" aria-label="할 일 수정">${esc(it.x)}</textarea></li>`;
   if(state.confirmDel===key)return `<li class="it cf${dy}"${sty}>${day?"":`<span class="grip"></span>`}<span class="row">‘${esc(cut(it.x,28))}’ ${day?"이 날에서 뺄까요?":desc(it).length?`하위 ${desc(it).length}개·데일리 연결 항목과 함께 삭제할까요?`:"삭제할까요? (데일리에서도 삭제)"}</span><span class="ibtn on"><button class="x" type="button" data-delyes="${key}">${day?"빼기":"삭제"}</button><button class="x" type="button" data-delno>취소</button></span></li>`;
   const fo=state.fold.has(key),kd=kids.filter(x=>x.d).length;
   return `<li class="it${dy}${!day&&state.picked.has(key)?" picked":""}"${sty}${day?` draggable="true" data-ditem="${key}"`:` draggable="true" data-item="${key}"`}>${day?"":`<span class="grip" aria-hidden="true">⠿</span>`}<span class="row">${day?"":kids.length?`<button class="fold" type="button" data-fold="${key}" aria-label="${fo?"하위 할 일 펼치기":"하위 할 일 접기"}" aria-expanded="${!fo}">${fo?"▸":"▾"}</button>`:`<span class="fold no"></span>`}<button class="ckb" type="button" role="checkbox" data-itck="${key}" aria-checked="${it.d?"true":it.h?"mixed":"false"}" aria-label="${esc(it.x)}" title="누를 때마다 완료 ✓ → 밑줄(일부 완료) → 빈칸">${it.d?"✓":""}</button><span class="itx${day&&state.dayExpanded.has(key)?" expanded":""}"${day?` data-dexpand="${key}" role="button" tabindex="0" aria-expanded="${state.dayExpanded.has(key)}" title="${esc(it.x)} · 눌러 전체 내용 보기"`:!day&&kids.length?` data-fold="${key}"`:""}>${day?`<abbr class="tr" title="${esc(tname(it.t))}">${esc(tname(it.t).slice(0,1))}</abbr>`:""}${hl(it.x)}${kids.length?`<span class="subn">${kd}/${kids.length}</span>`:""}</span></span><span class="ibtn item-tools">${state.menu===key?itemMenu(w,it,day):`<button class="im" type="button" data-itmenu="${key}" aria-label="${esc(it.x)} 작업 메뉴">⋯</button>`}</span></li>`}
 function addRow(w,k){const key=w.w+"|"+k;
-  if(state.addAt===key)return `<div class="addrow">${k==="*"||k[0]==="@"?`<select class="sel" id="addTrack" aria-label="트랙">${Object.keys(TRACKS).map(t=>`<option value="${t}"${t===state.addTrack?" selected":""}>${TRACKS[t].name}</option>`).join("")}</select>`:""}<textarea rows="3" class="ia" data-iadd="${key}" placeholder="입력 후 Enter · Esc로 닫기" aria-label="할 일 추가"></textarea></div>`;
+  if(state.addAt===key)return `<div class="addrow">${k==="*"||k[0]==="@"?`<div class="tchips" role="radiogroup" aria-label="트랙">${Object.keys(TRACKS).map(t=>`<button type="button" class="tchip" role="radio" data-addtrack="${t}" aria-checked="${t===state.addTrack}">${esc(TRACKS[t].name)}</button>`).join("")}</div>`:""}<textarea rows="3" class="ia" data-iadd="${key}" placeholder="입력 후 Enter · Esc로 닫기" aria-label="할 일 추가"></textarea></div>`;
   return `<button class="gadd" type="button" data-addat="${key}">${k==="*"?"+ 다른 트랙 할 일":"+ 추가"}</button>`}
 function tree(w){const ids=new Set(w.items.map(i=>i.id).filter(Boolean)),ch={},roots=[];
   w.items.forEach(it=>{if(it.p&&ids.has(it.p)&&it.p!==it.id)(ch[it.p]||(ch[it.p]=[])).push(it);else roots.push(it)});return {roots,ch}}
@@ -784,7 +794,7 @@ function vWeek(){
   const arrow=(x,l,a)=>`<button class="x" type="button" data-nav="${x?x.w:""}"${x?` data-dropweek="${x.w}"`:" disabled"} aria-label="${a}">${l}</button>`;
   const pick=`<select class="sel" id="weekPick" aria-label="주차 선택">${list.map(x=>`<option value="${x.w}"${x===w?" selected":""}>${code(x.w)} · ${fmt(x)} · ${esc(x.t)}</option>`).join("")}</select>`;
   return `<div><div class="cal-nav">${arrow(pv,"←","이전 주")}<h2>${code(w.w)} <span class="dates">${w.s.slice(0,4)} · ${fmt(w)}</span></h2>${arrow(nx,"→","다음 주")}${pick}</div>
-  <p class="cal-note" style="margin:-4px 0 18px">위 할 일을 아래 날짜에 끌어 놓으면 복사됩니다. 데일리 항목은 다른 날짜로 이동할 수 있고, 완료·수정은 원본과 연결됩니다. ⋯ 메뉴에서도 날짜나 주차를 선택할 수 있습니다.</p>
+  <p class="cal-note" style="margin:-4px 0 18px">위 할 일을 아래 날짜에 끌어 놓으면 복사됩니다. 데일리 항목은 다른 날짜로 이동할 수 있고, 완료·수정은 원본과 연결됩니다. ⋯ 를 누르면 수정·삭제 아이콘이 나오고, 끌면서 칸 가장자리로 가면 옆으로 스크롤됩니다.</p>
   <div class="wsplit">
     <section class="pane" aria-label="주차"><div class="ph"><span class="eyebrow">주차</span><h3>${hl(w.t)}</h3>${stPill(w)}${pbar(n,t)}<button class="x" type="button" data-editw="${w.w}">주차 정보 수정</button></div>
       <section aria-label="주간 메모"><h4 class="sub">주간 메모</h4><div class="memo">${w.memo?hl(w.memo):"등록된 메모가 없습니다."}</div></section>
@@ -888,7 +898,9 @@ let drag=null;
 document.addEventListener("dragstart",e=>{const it=e.target.closest?.("[data-item],[data-ditem]");if(!it)return;drag=it.dataset.item||it.dataset.ditem;if(!state.picked.has(drag)&&state.picked.size){state.picked.clear();document.querySelectorAll(".picked").forEach(x=>x.classList.remove("picked"))}e.dataTransfer.effectAllowed="copyMove";e.dataTransfer.setData("text/plain",drag);document.body.classList.add("dragging")});
 document.addEventListener("dragend",()=>{drag=null;document.body.classList.remove("dragging");document.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))});
 const DROPSEL="[data-item],[data-droproot],[data-dropweek],[data-dropday]";
-document.addEventListener("dragover",e=>{if(!drag)return;const t=e.target.closest?.(findItem(drag)[2]?"[data-dropday]":DROPSEL);document.querySelectorAll(".over").forEach(x=>x!==t&&x.classList.remove("over"));if(!t||t.dataset.item===drag||state.picked.has(t.dataset.item))return;e.preventDefault();e.dataTransfer.dropEffect=t.dataset.dropday?"copy":"move";t.classList.add("over")});
+document.addEventListener("dragover",e=>{if(!drag)return;
+  for(const sc of document.querySelectorAll(".daily-scroll,.weekly-scroll")){const r=sc.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom)continue;const edge=Math.min(90,r.width/5);
+    if(e.clientX>r.right-edge)sc.scrollLeft+=Math.ceil(18*(1-(r.right-e.clientX)/edge))+4;else if(e.clientX<r.left+edge)sc.scrollLeft-=Math.ceil(18*(1-(e.clientX-r.left)/edge))+4}const t=e.target.closest?.(findItem(drag)[2]?"[data-dropday]":DROPSEL);document.querySelectorAll(".over").forEach(x=>x!==t&&x.classList.remove("over"));if(!t||t.dataset.item===drag||state.picked.has(t.dataset.item))return;e.preventDefault();e.dataTransfer.dropEffect=t.dataset.dropday?"copy":"move";t.classList.add("over")});
 document.addEventListener("drop",e=>{if(!drag)return;const daily=findItem(drag)[2],t=e.target.closest?.(daily?"[data-dropday]":DROPSEL);if(!t)return;e.preventDefault();const k=drag;drag=null;document.body.classList.remove("dragging");t.classList.remove("over");
   if(daily){state.picked.clear();moveDay(k,t.dataset.dropday.split("|")[1]);update();return}
   if(state.picked.has(t.dataset.item))return;
@@ -898,12 +910,14 @@ document.addEventListener("drop",e=>{if(!drag)return;const daily=findItem(drag)[
 document.addEventListener("click",e=>{const li=e.target.closest("li[data-item]");
   if(li&&(e.metaKey||e.ctrlKey||e.shiftKey)&&!e.target.closest("button,input,select")){e.preventDefault();const k=li.dataset.item;state.picked.delete(k)||state.picked.add(k);li.classList.toggle("picked");return}
   if(!li&&state.picked.size){state.picked.clear();document.querySelectorAll(".picked").forEach(x=>x.classList.remove("picked"))}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&state.picked.size){state.picked.clear();update()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&state.menu){state.menu=null;update();return}if(e.key==="Escape"&&state.picked.size){state.picked.clear();update()}});
+document.addEventListener("mousedown",e=>{if(e.target.closest?.(".tchip"))e.preventDefault()});
+document.addEventListener("click",e=>{const c=e.target.closest?.("[data-addtrack]");if(!c)return;state.addTrack=c.dataset.addtrack;document.querySelectorAll(".tchip").forEach(b=>b.setAttribute("aria-checked",b===c));$(".ia")?.focus()});
 document.addEventListener("mousedown",e=>{if(e.shiftKey&&e.target.closest?.("li[data-item]"))e.preventDefault()});
 function commitEdit(t){if(t.dataset.x)return;t.dataset.x=1;const [it]=findItem(t.dataset.iedit),v=t.value.replace(/\s+/g," ").trim();state.editItem=null;
   if(!it||!v||v===it.x){update();return}setText(it,v)}
 function commitAdd(t,keep){if(t.dataset.x)return;t.dataset.x=1;const key=t.dataset.iadd,p=key.lastIndexOf("|"),w=wkOf(+key.slice(0,p)),k=key.slice(p+1),v=t.value.replace(/\s+/g," ").trim();
-  const day=k[0]==="@"?k.slice(1):"",tr=k==="*"||day?(($("#addTrack")||{}).value||state.addTrack):k;if(!keep)state.addAt=null;
+  const day=k[0]==="@"?k.slice(1):"",tr=k==="*"||day?state.addTrack:k;if(!keep)state.addAt=null;
   if(v&&w)day?addDayItem(w,day,tr,v):addItem(w,tr,v);else update();
   if(keep)setTimeout(()=>$(".ia")?.focus(),0)}
 function commitSub(t,keep){if(t.dataset.x)return;t.dataset.x=1;const [par]=findItem(t.dataset.isub),v=t.value.replace(/\s+/g," ").trim();if(!keep)state.addSub=null;
@@ -916,8 +930,7 @@ document.addEventListener("keydown",e=>{const t=e.target;if(e.isComposing||e.key
 document.addEventListener("focusout",e=>{const t=e.target;
   if(t.dataset?.isub)commitSub(t,false);
   else if(t.matches?.(".ie"))commitEdit(t);
-  else if(t.matches?.(".ia")&&e.relatedTarget?.id!=="addTrack")commitAdd(t,false);
-  else if(t.id==="addTrack"&&!e.relatedTarget?.matches?.(".ia"))setTimeout(()=>{if(!document.activeElement?.matches?.(".ia,#addTrack")&&state.addAt){state.addAt=null;update()}},0);const k=e.target.dataset?.itact;if(k!==undefined)setTimeout(()=>{if(state.menu===k){state.menu=null;update()}},200)});
+  else if(t.matches?.(".ia")&&!e.relatedTarget?.closest?.(".tchips"))commitAdd(t,false)});
 
 function weekBody(w){
   return `${w.memo?`<div class="memo"><span class="eyebrow">메모 · 노션</span>\n${hl(w.memo)}</div>`:""}${w.sec.map(([k,l,t])=>`<div class="blk"><div class="lbl">${esc(l)}${l===TRACKS[k].name?"":`<small>${TRACKS[k].name}</small>`}</div><p>${hl(t)}</p></div>`).join("")}
@@ -1100,7 +1113,7 @@ let view=OV?"overview":"week";
 function update(){
   renderFilters();renderStrip();
   const grassScroll=$(".grass-scroll")?.scrollLeft||0;
-  const el=$("#v-"+view),scroll=el.querySelector(".weekly-scroll")?.scrollLeft||0;el.innerHTML=VIEWS[view]();
+  const el=$("#v-"+view),scroll=el.querySelector(".weekly-scroll")?.scrollLeft||0,dscroll=el.querySelector(".daily-scroll")?.scrollLeft||0;el.innerHTML=VIEWS[view]();
   el.querySelectorAll(".weekly-tasks>.grp:not(.addall)").forEach(g=>{const list=g.querySelector(".ck");if(!list)return;
     g.style.width=Math.max(list.offsetWidth,list.scrollWidth)+"px";
     const header=g.querySelector(".gl"),name=header.firstChild.textContent;
@@ -1110,7 +1123,9 @@ function update(){
     }});
   const grass=el.querySelector(".grass-scroll");if(grass)grass.scrollLeft=grassScroll;
   const weekly=el.querySelector(".weekly-scroll");if(weekly)weekly.scrollLeft=scroll;
+  const daily=el.querySelector(".daily-scroll");if(daily&&state.cw===lastCw)daily.scrollLeft=dscroll;lastCw=state.cw;
 }
+var lastCw=null;
 function route(){
   let h=location.hash.replace("#","");
   if(h==="habit"&&HAB.length){h="month";state.mMode="all";state.overviewLens="habits"}
@@ -1124,22 +1139,18 @@ window.addEventListener("hashchange",route);
 
 document.addEventListener("change",e=>{
   const d=e.target.dataset||{};
-  if(d.itact!==undefined){const v=e.target.value,k=d.itact;state.menu=null;if(!v){update();return}
-    if(v==="edit"){state.editItem=k;update();const input=$(".ie");input?.focus();input?.select();return}
-    if(v==="sub"){const [parent]=findItem(k);if(parent&&!noId(parent)){state.addSub=k;state.fold.delete(k)}update();$("[data-isub]")?.focus();return}
-    if(v.startsWith("d:")&&findItem(k)[2]){moveDay(k,v.slice(2));update();return}
-    if(v==="del"){state.confirmDel=k;update()}else if(v.startsWith("w:"))moveItem(k,+v.slice(2));else if(v.startsWith("d:"))copyToDay(k,v.slice(2));return}
   if(d.done){const w=wkOf(+d.done);setOutput(w,w.out[+e.target.value],e.target.checked);return}
-  if(e.target.id==="addTrack"){state.addTrack=e.target.value;$(".ia")?.focus();return}
   if(e.target.id==="weekPick"){state.cw=+e.target.value;update()}});
 document.addEventListener("click",e=>{
+  if(state.menu&&!e.target.closest(".imenu,[data-itmenu]")){state.menu=null;update()}
   const ck=e.target.closest("[data-itck]");if(ck){const [it]=findItem(ck.dataset.itck);if(it)setMark(it,it.d?"half":it.h?"":"done");return}
   const de=e.target.closest("[data-dexpand]");if(de){const k=de.dataset.dexpand;state.dayExpanded.has(k)?state.dayExpanded.delete(k):state.dayExpanded.add(k);update();return}
   const fb=e.target.closest("[data-fold]");if(fb&&!(e.metaKey||e.ctrlKey||e.shiftKey)){const k=fb.dataset.fold;state.fold.has(k)?state.fold.delete(k):state.fold.add(k);update();return}
   const isb=e.target.closest("[data-itsub]");if(isb){const [par]=findItem(isb.dataset.itsub);if(par&&noId(par))return;state.addSub=isb.dataset.itsub;state.fold.delete(state.addSub);state.menu=null;state.addAt=null;state.editItem=null;state.confirmDel=null;update();$("[data-isub]")?.focus();return}
   const ie=e.target.closest("[data-itedit]");if(ie){state.editItem=ie.dataset.itedit;state.menu=null;state.addAt=null;state.confirmDel=null;update();const x=$(".ie");if(x){x.focus();x.select()}return}
-  const im=e.target.closest("[data-itmenu]");if(im){state.menu=im.dataset.itmenu;state.confirmDel=null;update();$("[data-itact]")?.focus();return}
-  const idl=e.target.closest("[data-itdel]");if(idl){state.confirmDel=idl.dataset.itdel;update();return}
+  const im=e.target.closest("[data-itmenu]");if(im){state.menu=im.dataset.itmenu;state.confirmDel=null;update();$(".imenu .ic")?.focus();return}
+  const idl=e.target.closest("[data-itdel]");if(idl){state.menu=null;state.confirmDel=idl.dataset.itdel;update();return}
+  if(e.target.closest("[data-itclose]")){state.menu=null;update();return}
   const dy=e.target.closest("[data-delyes]");if(dy){const k=dy.dataset.delyes;state.confirmDel=null;deleteItem(k);return}
   if(e.target.closest("[data-delno]")){state.confirmDel=null;update();return}
   const aa=e.target.closest("[data-addat]");if(aa){state.addAt=aa.dataset.addat;state.editItem=null;state.menu=null;update();$(".ia")?.focus();return}
