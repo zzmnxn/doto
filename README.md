@@ -272,6 +272,14 @@ config/my.config.json 에 '운동' 트랙을 추가해 줘.
 
 > **Notion을 쓰는 경우**: 트랙 이름이나 속성 이름을 바꾸면 Notion DB의 열 이름도 같이 맞춰야 해요(`tracks` 의 `column`). 바꾼 뒤 `dist/notion-setup-prompt.md` 를 다시 만들어 Claude에게 DB를 맞춰 달라고 하면 됩니다.
 
+> **Notion 쿼리 한도에 막힐 때**: `scripts/notion.mjs` 로 Notion API에서 직접 내려받고 일괄 수정할 수 있어요. 토큰은 환경변수로만 넣습니다.
+> ```bash
+> export NOTION_TOKEN=secret_...   # 내부 통합 토큰, 두 DB 페이지에 연결해 둘 것
+> node scripts/notion.mjs export config/my.config.json            # 할 일·주차 DB를 JSON으로 저장
+> node scripts/notion.mjs apply config/my.config.json plan.json   # 미리보기(dry-run), --yes 를 붙여야 실제로 씀
+> ```
+> `plan.json` 은 `[{ "id": "페이지ID", "set": { "트랙": "프로젝트" } }]` 형식이고, 주차 DB는 `--ds week` 와 `notion.weekDataSourceId` 가 필요해요.
+
 ## 직접 하고 싶다면 (터미널)
 
 ```bash

@@ -60,7 +60,9 @@ if (errs.length) { console.error("설정 오류:\n- " + errs.join("\n- ")); proc
 
 /* ---------- 산출물 ---------- */
 mkdirSync(outDir, { recursive: true });
-const tpl = readFileSync(join(root, "src/doto.template.html"), "utf8");
+const srcDir = join(root, "src");
+const tpl = readFileSync(join(srcDir, "doto.template.html"), "utf8")
+  .replace(/^<!-- include:([\w.-]+) -->\n/gm, (_, file) => readFileSync(join(srcDir, file), "utf8"));
 const safe = (o) => JSON.stringify(o).replace(/</g, "\\u003c").split(String.fromCharCode(0x2028)).join("\\u2028").split(String.fromCharCode(0x2029)).join("\\u2029");
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 let html = tpl.replace("/*__CONFIG__*/{}", () => safe(cfg)).replace("{{TITLE}}", () => esc(cfg.title));
